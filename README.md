@@ -24,6 +24,15 @@ navigateur, sans installation.
 - **Iglesia** ⛪ — intérieur calme à visiter
 - Plusieurs quartiers de maisons, des étals de marché, une rivière
   traversée par un pont, des collines et des nuages
+- **Une ville vivante** : cycle jour/nuit doux (aube, midi, soir doré,
+  nuit étoilée avec lune), fenêtres et lampadaires qui s'allument le
+  soir, ciel dégradé, météo changeante (soleil, nuages, petite pluie),
+  oiseaux, papillons, fanions de fête, drapeau espagnol qui ondule,
+  fontaine avec gouttelettes, reflets animés sur la rivière, bancs,
+  parterres de fleurs, pins et orangers, et un bateau, *La Sirena*,
+  qui traverse la rivière en baissant sa voile sous le pont
+- Les habitants ont des **routines** (Mateo et Elena se promènent de
+  point en point) et des **bulles de phrases espagnoles** ambiantes
 
 Chaque bâtiment principal se visite : approche la porte, touche
 **Entrer**, explore l'intérieur, parle à l'habitant, puis ressors par
@@ -38,6 +47,9 @@ la même porte.
 | Pivoter la caméra | Glisser sur l'écran | Glisser à la souris |
 | Zoomer | Pincement | Molette |
 | Entrer / sortir, parler | Bouton d'action à l'écran | Bouton d'action à l'écran |
+| Mini-jeu vocabulaire | Bouton 🧠 dans le mercado | Bouton 🧠 dans le mercado |
+| Ambiance sonore | Bouton 🔊 / 🔇 en haut | Bouton 🔊 / 🔇 en haut |
+| Photo du village | Bouton 📸 en haut | Bouton 📸 en haut |
 
 ## 💬 Apprendre en jouant
 
@@ -46,7 +58,29 @@ la même porte.
   on explique pourquoi, et on peut réessayer sans pénalité
 - Indices de vocabulaire sous chaque réplique
 - **XP, niveaux et pièces** sauvegardés automatiquement
-- **6 quêtes** à accomplir dans la ville (bouton 🎯 Quêtes)
+- **7 quêtes** à accomplir dans la ville (bouton 🎯 Quêtes)
+- **⭐ Chasse aux étoiles** : 12 étoiles dorées cachées dans la ville
+  (plaza, portes des bâtiments, pont, quartiers…) valent XP et pièces
+- **🧠 Mini-jeu du mercado** : associe le mot espagnol au bon objet
+  en 5 manches, avec correction douce et record sauvegardé
+- **🎆 Feux d'artifice** à chaque montée de niveau
+- **🔊 Ambiance sonore générée** dans le navigateur (WebAudio, aucun
+  fichier) : arpèges doux, oiseaux le jour, grillons la nuit —
+  désactivée par défaut, bouton en haut de l'écran
+- **📸 Photo** : capture le village en PNG d'un toucher
+
+## ⚙️ Fluidité
+
+Le jeu vise d'abord le téléphone :
+
+- **Qualité automatique** : un moniteur de FPS baisse ou remonte la
+  résolution (pixelRatio plafonné), les ombres et certains effets si
+  l'appareil rame ou au contraire tient facilement la cadence
+- **Matériaux et géométries partagés** pour réduire les draw calls
+- **Ombres sélectives** : seuls les objets assez grands projettent,
+  carte d'ombres réduite sur mobile
+- Aucun asset externe à charger : tout est généré par le code, seul
+  three.js vient du CDN
 
 ## ▶️ Lancer en local
 
@@ -96,13 +130,20 @@ asset externe, aucune image à télécharger.
   depuis le CDN.
 - Les intérieurs sont volontairement simples et stylisés : c'est un
   prototype jouable, pas un jeu commercial.
+- Le cycle jour/nuit dure environ 6 minutes et la météo change toute
+  seule : ce sont des ambiances de jeu, pas une horloge réelle.
+- Le son est **généré** (oscillateurs WebAudio), pas enregistré : il
+  reste volontairement discret et peut varier selon le navigateur.
+- Sur un téléphone très ancien, la qualité automatique peut passer en
+  mode « éco » (résolution et ombres réduites) pour garder le jeu
+  fluide.
 
 ## 🌱 Idées d'évolution
 
 - Plus de quartiers, de bâtiments visitables et d'habitants
 - Nouveaux dialogues et niveaux de difficulté (A1 → B1)
-- Mini-jeux de vocabulaire dans la bibliothèque et au mercado
-- Cycle jour/nuit et météo
+- Mini-jeu de lecture dans la bibliothèque (toucher les mots)
+- Fête du village le soir, marché nocturne, train qui passe
 - Version avec conversations libres branchée sur une API d'IA
   (clé personnelle de l'utilisateur)
 
