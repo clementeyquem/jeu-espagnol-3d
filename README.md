@@ -110,3 +110,9 @@ asset externe, aucune image à télécharger.
 
 Projet personnel d'apprentissage, partagé pour être lu, joué et
 amélioré. three.js est distribué sous licence MIT par ses auteurs.
+
+## 🚀 Déploiement
+
+La démo est publiée avec GitHub Pages depuis la branche `main`,
+dossier racine `/ (root)` : chaque commit sur `main` relance
+automatiquement le déploiement du site.
