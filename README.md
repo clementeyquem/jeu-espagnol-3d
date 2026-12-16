@@ -64,23 +64,55 @@ la même porte.
 - **🧠 Mini-jeu du mercado** : associe le mot espagnol au bon objet
   en 5 manches, avec correction douce et record sauvegardé
 - **🎆 Feux d'artifice** à chaque montée de niveau
-- **🔊 Ambiance sonore générée** dans le navigateur (WebAudio, aucun
-  fichier) : arpèges doux, oiseaux le jour, grillons la nuit —
-  désactivée par défaut, bouton en haut de l'écran
+- **🔊 Ambiance sonore spatiale générée** dans le navigateur
+  (WebAudio, aucun fichier) : la fontaine, le mercado et les cloches
+  de l'église s'entendent depuis leur vraie direction et s'éloignent
+  quand on s'en écarte, plus arpèges doux, oiseaux le jour et
+  grillons la nuit — désactivée par défaut, bouton en haut de l'écran
+- **⚽ Ballons à pousser** sur la plaza et près du mercado : ils
+  roulent, rebondissent sur les murs et s'arrêtent en douceur
 - **📸 Photo** : capture le village en PNG d'un toucher
+
+## ✨ Pack qualité
+
+Le rendu utilise les plugins officiels de three.js `0.160.0`
+(addons chargés depuis le même CDN, versions épinglées) :
+
+- **Post-processing** : bloom lumineux sur les lampadaires, fenêtres
+  et étoiles (surtout la nuit), antialiasing FXAA et sortie couleur
+  cinéma (ACES) — via `EffectComposer`, `UnrealBloomPass`,
+  `FXAAShader` et `OutputPass`
+- **Environnement lumineux** : `RoomEnvironment` + PMREM pour des
+  reflets doux sur la rivière, la fontaine et les vitres, eau en
+  matériau physique réfléchissant, ombres douces
+- **Détails procéduraux** : textures générées par le code (herbe,
+  pavés de la plaza, asphalte), encadrements et volets aux fenêtres,
+  jardinières, corniches, lanternes de porte, branches d'arbres,
+  personnages avec chaussures, ceinture et tête animée — aucun
+  modèle externe à télécharger
+- **Physique légère maison** : collisions cercle/murs avec glissement
+  propre dans les coins, déplacement en sous-pas, ballons poussables
+  avec friction et rebonds (pas de moteur physique lourd, pour
+  garder le jeu fluide sur téléphone)
+- **Animations lissées** : caméra, zoom, joystick et accélération
+  amortis (damping), plus d'à-coups
 
 ## ⚙️ Fluidité
 
 Le jeu vise d'abord le téléphone :
 
-- **Qualité automatique** : un moniteur de FPS baisse ou remonte la
-  résolution (pixelRatio plafonné), les ombres et certains effets si
-  l'appareil rame ou au contraire tient facilement la cadence
+- **Qualité automatique** en 3 niveaux, affichée en haut de l'écran :
+  « éco » (rendu direct, résolution et ombres réduites),
+  « équilibrée » (antialiasing FXAA), « haute » (bloom + FXAA).
+  Un moniteur de FPS monte ou descend de niveau tout seul selon la
+  cadence réelle de l'appareil, téléphone compris
+- Si le post-processing échoue sur un navigateur, le jeu repasse
+  automatiquement en rendu direct : jamais d'écran noir
 - **Matériaux et géométries partagés** pour réduire les draw calls
 - **Ombres sélectives** : seuls les objets assez grands projettent,
   carte d'ombres réduite sur mobile
-- Aucun asset externe à charger : tout est généré par le code, seul
-  three.js vient du CDN
+- Aucun asset externe à charger : tout est généré par le code, seuls
+  three.js et ses addons viennent du CDN
 
 ## ▶️ Lancer en local
 
@@ -135,8 +167,11 @@ asset externe, aucune image à télécharger.
 - Le son est **généré** (oscillateurs WebAudio), pas enregistré : il
   reste volontairement discret et peut varier selon le navigateur.
 - Sur un téléphone très ancien, la qualité automatique peut passer en
-  mode « éco » (résolution et ombres réduites) pour garder le jeu
-  fluide.
+  mode « éco » (résolution et ombres réduites, effets lumineux
+  coupés) pour garder le jeu fluide : le bloom n'apparaît qu'au
+  niveau « haute », atteint seulement si l'appareil tient la cadence.
+- L'audio spatial dépend du navigateur (PannerNode HRTF) : sur
+  certains appareils, l'effet de direction peut être discret.
 
 ## 🌱 Idées d'évolution
 
