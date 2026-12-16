@@ -24,6 +24,27 @@ navigateur, sans installation.
 - **Iglesia** ⛪ — intérieur calme à visiter
 - Plusieurs quartiers de maisons, des étals de marché, une rivière
   traversée par un pont, des collines et des nuages
+
+### 🗺️ Map agrandie : les nouveaux quartiers
+
+La ville fait maintenant environ **252 × 252 unités** (contre 176 × 176),
+reliée par de nouvelles avenues au nord, à l'est, à l'ouest et au sud
+du pont :
+
+- **🚂 La gare (nord-ouest)** — bâtiment visitable avec guichet,
+  horloge et panneau des départs ; **Andrés**, le chef de gare, te
+  vend un billet en espagnol. Voie ferrée et train à quai dehors
+- **🌳 Parque del Sol (ouest)** — jardins, étang, chemins croisés,
+  parterres de fleurs et bancs
+- **🔭 Le mirador (nord-est)** — terrasse avec longue-vue et vue sur
+  toute la ville
+- **⛵ Le port (sud, après le pont)** — quai, embarcadère, barques
+  amarrées, terrasse, et le **Restaurante La Brasa** 🥘, visitable :
+  **Rosa** y sert sa paella (panneau des prix à l'intérieur)
+- **🫒 L'oliveraie (sud-ouest)** — rangées d'oliviers et champs
+- De nouvelles maisons le long des avenues extérieures, lampadaires,
+  panneaux de direction en espagnol (*Centro*, *Puerto*…) et une
+  mini-carte à la nouvelle échelle
 - **Une ville vivante** : cycle jour/nuit doux (aube, midi, soir doré,
   nuit étoilée avec lune), fenêtres et lampadaires qui s'allument le
   soir, ciel dégradé, météo changeante (soleil, nuages, petite pluie),
@@ -58,19 +79,23 @@ la même porte.
   on explique pourquoi, et on peut réessayer sans pénalité
 - Indices de vocabulaire sous chaque réplique
 - **XP, niveaux et pièces** sauvegardés automatiquement
-- **7 quêtes** à accomplir dans la ville (bouton 🎯 Quêtes)
-- **⭐ Chasse aux étoiles** : 12 étoiles dorées cachées dans la ville
-  (plaza, portes des bâtiments, pont, quartiers…) valent XP et pièces
+- **9 quêtes** à accomplir dans la ville (bouton 🎯 Quêtes), dont
+  le déjeuner au port et le billet de train
+- **⭐ Chasse aux étoiles** : 18 étoiles dorées cachées dans la ville
+  (plaza, portes des bâtiments, pont, quartiers, mirador, gare, parc,
+  port, oliveraie…) valent XP et pièces. Les étoiles déjà trouvées
+  dans une partie existante restent trouvées
 - **🧠 Mini-jeu du mercado** : associe le mot espagnol au bon objet
   en 5 manches, avec correction douce et record sauvegardé
 - **🎆 Feux d'artifice** à chaque montée de niveau
 - **🔊 Ambiance sonore spatiale générée** dans le navigateur
-  (WebAudio, aucun fichier) : la fontaine, le mercado et les cloches
-  de l'église s'entendent depuis leur vraie direction et s'éloignent
+  (WebAudio, aucun fichier) : la fontaine, le mercado, les cloches
+  de l'église, le port et la gare s'entendent depuis leur vraie direction et s'éloignent
   quand on s'en écarte, plus arpèges doux, oiseaux le jour et
   grillons la nuit — désactivée par défaut, bouton en haut de l'écran
-- **⚽ Ballons à pousser** sur la plaza et près du mercado : ils
-  roulent, rebondissent sur les murs et s'arrêtent en douceur
+- **⚽ Ballons à pousser** sur la plaza, près du mercado, au parc,
+  au mirador et au port : ils roulent, rebondissent sur les murs et
+  s'arrêtent en douceur
 - **📸 Photo** : capture le village en PNG d'un toucher
 
 ## ✨ Pack qualité
@@ -108,7 +133,12 @@ Le jeu vise d'abord le téléphone :
   cadence réelle de l'appareil, téléphone compris
 - Si le post-processing échoue sur un navigateur, le jeu repasse
   automatiquement en rendu direct : jamais d'écran noir
-- **Matériaux et géométries partagés** pour réduire les draw calls
+- **Matériaux et géométries partagés** pour réduire les draw calls ;
+  les arbres des nouveaux quartiers sont en **instances**
+  (`InstancedMesh`) et les maisons extérieures en version simplifiée,
+  pour que la map agrandie ne multiplie pas les objets dessinés
+- **Brouillard de distance** et carte d'ombres qui suit le joueur :
+  seules les ombres proches sont calculées finement
 - **Ombres sélectives** : seuls les objets assez grands projettent,
   carte d'ombres réduite sur mobile
 - Aucun asset externe à charger : tout est généré par le code, seuls
@@ -162,6 +192,9 @@ asset externe, aucune image à télécharger.
   depuis le CDN.
 - Les intérieurs sont volontairement simples et stylisés : c'est un
   prototype jouable, pas un jeu commercial.
+- La map agrandie reste un monde **plat** : le mirador est une
+  terrasse au sol, pas une vraie colline à gravir, et le train est à
+  quai sans circuler pour l'instant.
 - Le cycle jour/nuit dure environ 6 minutes et la météo change toute
   seule : ce sont des ambiances de jeu, pas une horloge réelle.
 - Le son est **généré** (oscillateurs WebAudio), pas enregistré : il
@@ -175,10 +208,10 @@ asset externe, aucune image à télécharger.
 
 ## 🌱 Idées d'évolution
 
-- Plus de quartiers, de bâtiments visitables et d'habitants
 - Nouveaux dialogues et niveaux de difficulté (A1 → B1)
 - Mini-jeu de lecture dans la bibliothèque (toucher les mots)
-- Fête du village le soir, marché nocturne, train qui passe
+- Fête du village le soir, marché nocturne, train qui circule
+  vraiment entre la gare et la côte
 - Version avec conversations libres branchée sur une API d'IA
   (clé personnelle de l'utilisateur)
 

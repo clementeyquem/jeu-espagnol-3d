@@ -105,11 +105,11 @@
   </div>
   <div id="stats">
     <div class="pill" id="coinsPill">🪙 0</div>
-    <div class="pill" id="starsPill" title="Étoiles cachées">⭐ 0/12</div>
+    <div class="pill" id="starsPill" title="Étoiles cachées">⭐ 0/18</div>
     <div class="pill" id="qualityPill" title="Qualité graphique automatique">⚙️ Auto</div>
     <button class="pill iconBtn" id="soundBtn" type="button" title="Ambiance sonore">🔇</button>
     <button class="pill iconBtn" id="photoBtn" type="button" title="Photo du village">📸</button>
-    <button class="pill" id="questBtn" type="button">🎯 Quêtes <span id="questCount">0/7</span></button>
+    <button class="pill" id="questBtn" type="button">🎯 Quêtes <span id="questCount">0/9</span></button>
   </div>
 </div>
 <div id="location">Plaza Mayor</div>
@@ -158,7 +158,7 @@
   <div class="card" id="welcomeCard">
     <div class="flag">🇪🇸</div>
     <h2>¡Bienvenido al pueblo!</h2>
-    <p>Explore une ville espagnole en 3D aux effets lumineux, qui vit au fil du jour et de la nuit, entre au café, à la bibliothèque, au cinéma, au mercado et à la panadería, chasse les 12 étoiles cachées et apprends l'espagnol en parlant à ses habitants. Ta progression est sauvegardée dans ce navigateur.</p>
+    <p>Explore une ville espagnole en 3D aux effets lumineux, qui vit au fil du jour et de la nuit, entre au café, à la bibliothèque, au cinéma, au mercado et à la panadería, chasse les 18 étoiles cachées dans la grande ville et apprends l'espagnol en parlant à ses habitants. Ta progression est sauvegardée dans ce navigateur.</p>
     <button id="startBtn" type="button">Commencer l'aventure</button>
   </div>
 </div>
@@ -195,7 +195,7 @@ function refreshHud(){
   const prev = LEVELS[lv-1][0];
   $('xpFill').style.width = (next>prev ? Math.min(100,(S.xp-prev)/(next-prev)*100) : 100) + '%';
   $('coinsPill').textContent = `🪙 ${S.coins}`;
-  $('starsPill').textContent = `⭐ ${S.stars.length}/12`;
+  $('starsPill').textContent = `⭐ ${S.stars.length}/18`;
   $('soundBtn').textContent = S.sound ? '🔊' : '🔇';
   $('questCount').textContent = `${QUESTS.filter(q=>S.quests[q.id]).length}/${QUESTS.length}`;
 }
@@ -217,7 +217,9 @@ const QUESTS = [
   {id:'mercado', title:'En el mercado',           desc:'Achète des fruits au mercado avec Carmen.', xp:20},
   {id:'pan',     title:'Pan caliente',            desc:'Entre à la panadería et demande du pain.', xp:15},
   {id:'plaza',   title:'Charla en la plaza',      desc:'Discute avec Mateo près de la fontaine.', xp:15},
-  {id:'estrellas',title:'Caza de estrellas',      desc:'Trouve les 12 étoiles dorées cachées dans la ville.', xp:40},
+  {id:'estrellas',title:'Caza de estrellas',      desc:'Trouve les 18 étoiles dorées cachées dans la grande ville.', xp:40},
+  {id:'restaurante',title:'Comida en el puerto',   desc:'Traverse le pont et déjeune au Restaurante La Brasa avec Rosa.', xp:25},
+  {id:'estacion', title:'El tren de las diez',     desc:'Va à la gare, au nord-ouest, et achète un billet à Andrés.', xp:25},
 ];
 function completeQuest(id){
   if(S.quests[id]) return;
@@ -279,7 +281,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;   // ombres douces
 $('scene').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0xaee3f5, 95, 230);
+scene.fog = new THREE.Fog(0xaee3f5, 115, 320);
 const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, .1, 500);
 
 /* Environnement lumineux (RoomEnvironment + PMREM, aucun asset externe) :
@@ -328,7 +330,7 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff2d8, 2.1);
 sun.position.set(45, 70, 25); sun.castShadow = true;
 sun.shadow.mapSize.set(IS_TOUCH?1024:1536, IS_TOUCH?1024:1536);
-sun.shadow.camera.left=-78; sun.shadow.camera.right=78; sun.shadow.camera.top=78; sun.shadow.camera.bottom=-78;
+sun.shadow.camera.left=-58; sun.shadow.camera.right=58; sun.shadow.camera.top=58; sun.shadow.camera.bottom=-58;
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = .03; sun.shadow.radius = 4;
 scene.add(sun); scene.add(sun.target);
 
@@ -377,7 +379,7 @@ function sign(parent,text,w,x,y,z,ry=0,bg,fg){
 const city = new THREE.Group(); scene.add(city);
 const colliders = [];   // {minX,maxX,minZ,maxZ} en extérieur
 const doors = [];       // {id,label,x,z,ry,exit:{x,z}}
-const WORLD = 88;       // demi-taille de la ville
+const WORLD = 126;      // demi-taille de la ville (map agrandie : 252 x 252)
 
 /* Textures procédurales légères (canvas) : herbe, pavés, asphalte. */
 function noiseTexture(base, flecks, repeat, tile=false){
@@ -398,7 +400,7 @@ const plazaMat=new THREE.MeshStandardMaterial({map:noiseTexture('#e8dcc0',['#dcc
 const roadMat=new THREE.MeshStandardMaterial({map:noiseTexture('#9aa3ad',['#8b95a1','#aab3bd','#7e8894'],10),roughness:1,envMapIntensity:.25});
 const waterMat=new THREE.MeshPhysicalMaterial({color:0x2f9fd8,roughness:.14,metalness:.05,transparent:true,opacity:.92,envMapIntensity:1.25,clearcoat:.5,clearcoatRoughness:.25});
 // Sol : herbe, quartiers, rues
-const ground = new THREE.Mesh(new THREE.CircleGeometry(150, 48), grassMat);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(215, 48), grassMat);
 ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; city.add(ground);
 function flat(w,d,c,x,z,y=.02){
   const m=new THREE.Mesh(geo(`p${w},${d}`,()=>new THREE.PlaneGeometry(w,d)), M(c,1));
@@ -406,23 +408,25 @@ function flat(w,d,c,x,z,y=.02){
 }
 // Plaza centrale pavée + rues en croix et anneau
 flat(34,34,0xe8dcc0,0,0,.03).material=plazaMat;
-[flat(176,9,0x9aa3ad,0,0),flat(9,176,0x9aa3ad,0,0),flat(176,7,0xa7b0ba,0,-46),
- flat(176,7,0xa7b0ba,0,46),flat(7,176,0xa7b0ba,-46,0),flat(7,176,0xa7b0ba,46,0)]
- .forEach(m=>m.material=roadMat);   // rues est-ouest, nord-sud et anneau
-for(let i=-80;i<=80;i+=8){ flat(3.4,.45,0xffffff,i,0,.045); flat(.45,3.4,0xffffff,0,i,.045); }
+[flat(252,9,0x9aa3ad,0,0),flat(9,252,0x9aa3ad,0,0),flat(252,7,0xa7b0ba,0,-46),
+ flat(252,7,0xa7b0ba,0,46),flat(7,252,0xa7b0ba,-46,0),flat(7,252,0xa7b0ba,46,0),
+ flat(252,7,0xa7b0ba,0,-92),flat(7,190,0xa7b0ba,-92,-31),flat(7,190,0xa7b0ba,92,-31),
+ flat(252,7,0xa7b0ba,0,104)]
+ .forEach(m=>m.material=roadMat);   // rues principales, anneau et nouvelles avenues des quartiers extérieurs
+for(let i=-120;i<=120;i+=8){ flat(3.4,.45,0xffffff,i,0,.045); flat(.45,3.4,0xffffff,0,i,.045); }
 // Rivière au sud + pont
-flat(190,13,0x3fa7d6,0,74,.025).material=waterMat;   // rivière réfléchissante
+flat(262,13,0x3fa7d6,0,74,.025).material=waterMat;   // rivière réfléchissante
 const riverGlints=[];
 for(let i=0;i<30;i++){
-  const g=flat(3+Math.random()*4,.42,0xcdf2ff,-88+Math.random()*176,69+Math.random()*10,.04);
+  const g=flat(3+Math.random()*4,.42,0xcdf2ff,-124+Math.random()*248,69+Math.random()*10,.04);
   g.material = new THREE.MeshBasicMaterial({color:0xd9f6ff,transparent:true,opacity:.5});
   riverGlints.push({m:g,sp:.8+Math.random()*1.6,ph:Math.random()*9});
 }
 box(city,8,.7,17,0xb08968,0,.55,74);
 for(const sx of [-3.7,3.7]){ box(city,.35,1,17,0x8a6844,sx,1.25,74); }
-colliders.push({minX:-95,maxX:-4.4,minZ:67.5,maxZ:80.5},{minX:4.4,maxX:95,minZ:67.5,maxZ:80.5});
+colliders.push({minX:-132,maxX:-4.4,minZ:67.5,maxZ:80.5},{minX:4.4,maxX:132,minZ:67.5,maxZ:80.5});
 // Collines + nuages
-for(const [x,z,r] of [[-115,-70,42],[118,-55,48],[-120,35,38],[122,60,44],[0,-128,55]]){
+for(const [x,z,r] of [[-160,-95,52],[162,-80,58],[-165,45,48],[168,85,54],[0,-175,66],[-60,168,50],[90,165,46]]){
   const h=new THREE.Mesh(new THREE.SphereGeometry(r,24,16), M(0x6fb45e,1));
   h.position.set(x,-r*.72,z); city.add(h);
 }
@@ -430,7 +434,7 @@ const clouds=[]; const cloudMat=new THREE.MeshStandardMaterial({color:0xffffff,r
 for(let i=0;i<9;i++){
   const c=new THREE.Group();
   for(let j=0;j<4;j++){ const puff=sph(c,2.4+Math.random()*2,0xffffff,j*3-4,Math.random(),Math.random()*2); puff.material=cloudMat; puff.castShadow=false; }
-  c.position.set(-110+Math.random()*220,34+Math.random()*14,-110+Math.random()*220);
+  c.position.set(-150+Math.random()*300,36+Math.random()*14,-150+Math.random()*300);
   city.add(c); clouds.push(c);
 }
 
@@ -573,6 +577,102 @@ for(let i=0;i<4;i++){
   colliders.push({minX:x-2.2,maxX:x+2.2,minZ:z-1.4,maxZ:z+1.4});
 }
 sign(city,'🍎 FRUTAS',5,-58,4.6,-10.4,0,'#147a6e');
+/* ============ Map agrandie : nouveaux quartiers ============
+   Port et restaurante au sud du pont, gare au nord-ouest, parc à l'ouest,
+   mirador au nord-est, oliveraie au sud-ouest, maisons des avenues extérieures.
+   Arbres en InstancedMesh et maisons simplifiées : la ville double de surface
+   sans doubler les draw calls. */
+function simpleHouse(x,z,ry=0){
+  const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; city.add(g);
+  const c=houseColors[hi++%houseColors.length];
+  box(g,9,6,8,c,0,3,0);
+  const roof=new THREE.Mesh(geo('roof-simple',()=>new THREE.ConeGeometry(6.4,2.8,4)),M([0xc1442e,0x9c6644,0x5b6b86,0xd98e4a][hi%4]));
+  roof.position.y=7.4; roof.rotation.y=Math.PI/4; roof.scale.set(1.08,1,.96); roof.castShadow=true; g.add(roof);
+  box(g,1.8,2.8,.18,0x5b3a24,0,1.4,4.08);
+  boxMat(g,1.4,1.5,.12,windowMat,-2.6,3.4,4.08); boxMat(g,1.4,1.5,.12,windowMat,2.6,3.4,4.08);
+  const swap=Math.abs(((ry%Math.PI)+Math.PI)%Math.PI-Math.PI/2)<.01;
+  colliders.push({minX:x-(swap?4:4.5),maxX:x+(swap?4:4.5),minZ:z-(swap?4.5:4),maxZ:z+(swap?4.5:4)});
+}
+function instancedTrees(spots, canopyColor, sMin=.9, sMax=1.35){
+  const n=spots.length, dummy=new THREE.Object3D();
+  const trunks=new THREE.InstancedMesh(geo('trunk-i',()=>new THREE.CylinderGeometry(.2,.34,2.2,7)),M(0x7a5230),n);
+  const crowns=new THREE.InstancedMesh(geo('crown-i',()=>new THREE.IcosahedronGeometry(1.75,1)),M(canopyColor),n);
+  spots.forEach(([x,z],i)=>{
+    const sc=sMin+((i*37)%10)/10*(sMax-sMin);
+    dummy.position.set(x,1.1*sc,z); dummy.scale.setScalar(sc); dummy.rotation.set(0,i*1.3,0);
+    dummy.updateMatrix(); trunks.setMatrixAt(i,dummy.matrix);
+    dummy.position.set(x,3.5*sc,z); dummy.updateMatrix(); crowns.setMatrixAt(i,dummy.matrix);
+    colliders.push({minX:x-.6,maxX:x+.6,minZ:z-.6,maxZ:z+.6});
+  });
+  trunks.castShadow=crowns.castShadow=true; city.add(trunks,crowns);
+}
+/* --- Gare au nord-ouest + voie ferrée et train à quai --- */
+building({id:'estacion',label:'Estación',x:-88,z:-80,w:20,h:8,d:12,color:0xfde2c8,roof:0x8a4b2a,flat:true,sign:'🚂 ESTACIÓN',signBg:'#5b3a24',signFg:'#ffd166'});
+flat(120,4.4,0x6b5a4a,-70,-102,.035);                       // ballast
+for(const dz of [-1.1,1.1]) box(city,120,.14,.3,0x8d99ae,-70,.12,-102+dz);
+for(let i=0;i<26;i++) box(city,.5,.1,3.2,0x5b3a24,-128+i*4.6,.07,-102);
+(function(){ const train=new THREE.Group(); train.position.set(-84,0,-102); city.add(train);
+  box(train,15,3.4,3.6,0xc1442e,0,2.3,0); box(train,15.4,.5,3.9,0x33415c,0,4.25,0);
+  for(let i=0;i<6;i++) boxMat(train,1.7,1.3,.12,windowMat,-6+i*2.4,2.8,1.86);
+  sign(train,'🚂 EL PUEBLO · 10:00',7,0,1.25,1.9,0,'#17233b','#ffd166');
+  for(const dx of [-5.5,5.5]) for(const dz of [-1.2,1.2]) cyl(train,.55,.55,.3,0x222222,dx,.55,dz,14).rotation.x=Math.PI/2;
+  box(train,11,3.2,3.6,0x1b998b,-13.6,2.2,0); box(train,11.4,.5,3.9,0x33415c,-13.6,4.05,0);
+  for(let i=0;i<4;i++) boxMat(train,1.7,1.3,.12,windowMat,-17.4+i*2.5,2.7,1.86);
+  colliders.push({minX:-102,maxX:-75,minZ:-104.2,maxZ:-99.8});
+})();
+sign(city,'🚂 ANDÉN 1',5,-88,4.4,-93.5,0,'#17233b','#ffd166');
+bench(-80,-93); bench(-96,-93); lamp(-88,-90); lamp(-70,-92); lamp(-106,-92);
+/* --- Parc et jardins à l'ouest, avec étang --- */
+flat(44,52,0x9ed98a,-104,-18,.028);
+flat(5,52,0xe8dcc0,-104,-18,.04); flat(44,5,0xe8dcc0,-104,-18,.04);
+const pond=flat(17,12,0x3fa7d6,-112,-30,.045); pond.material=waterMat;
+colliders.push({minX:-120.5,maxX:-103.5,minZ:-36,maxZ:-24});
+sign(city,'🌳 PARQUE DEL SOL',6.5,-92,3.6,-18,Math.PI/2,'#1f7a4d');
+instancedTrees([[-118,-8],[-98,-38],[-96,-6],[-114,2],[-100,4],[-120,-42],[-90,-30],[-118,6],[-97,-14],[-110,-44]],0x2f9e44);
+flowerBed(-104,-4,7); flowerBed(-104,-34,7); bench(-100,-18,Math.PI/2); bench(-108,-12,-Math.PI/2); lamp(-104,-26); lamp(-104,-10);
+/* --- Mirador au nord-est : terrasse, longue-vue, vue sur la ville --- */
+flat(30,26,0xe8dcc0,104,-104,.035).material=plazaMat;
+box(city,24,1.1,2,0xcfc4ae,104,.55,-92); box(city,2,1.1,20,0xcfc4ae,92.5,.55,-104);
+sign(city,'🔭 MIRADOR',6,104,4.6,-116,0,'#33415c','#ffd166');
+(function(){ const g=new THREE.Group(); g.position.set(104,0,-110); city.add(g);
+  cyl(g,.16,.24,1.5,0x33415c,0,.75,0,10);
+  const tube=cyl(g,.3,.38,1.9,0xf2b705,0,1.75,0,14); tube.rotation.x=1.15;
+  colliders.push({minX:103.2,maxX:104.8,minZ:-110.8,maxZ:-109.2});
+})();
+bench(98,-108); bench(110,-108); lamp(94,-96); lamp(114,-96);
+instancedTrees([[92,-114],[116,-114],[94,-100],[114,-100],[104,-120]],0x3e9b4f);
+/* --- Port et restaurante au sud du pont --- */
+flat(52,9,0xd9c9a8,84,88,.035);                              // quai
+box(city,26,.6,4.5,0xb08968,88,.5,82.5);                    // embarcadère sur l'eau
+for(let i=0;i<7;i++) cyl(city,.22,.26,1.6,0x7a5230,77+i*3.6,.5,84.6,8);
+colliders.push({minX:74,maxX:102,minZ:80.2,maxZ:84.8});
+for(const [x,c] of [[78,0x4cc9f0],[86,0xef476f],[95,0xffd166]]){   // barques amarrées
+  const b=new THREE.Group(); b.position.set(x,.15,79); city.add(b);
+  box(b,4.2,.8,1.8,c,0,.4,0); box(b,3.4,.5,1.3,0x8a5a36,0,.85,0);
+  cyl(b,.07,.09,3,0x5b3a24,0,2,0,8);
+}
+sign(city,'⛵ EL PUERTO',6,84,4.4,92,Math.PI,'#14507a','#ffffff');
+building({id:'restaurante',label:'Restaurante La Brasa',x:58,z:104,ry:Math.PI,w:17,h:7.5,d:12,color:0xffe8d6,roof:0xa63d2a,sign:'🥘 LA BRASA',signBg:'#8c2f1b',awning:0xc1442e});
+for(const [x,z] of [[48,95],[68,95],[58,94]]){ tableSet(city,x,z); }   // terrasse (tables extérieures)
+lamp(74,90); lamp(94,90); lamp(58,94); bench(84,94,Math.PI);
+simpleHouse(102,104,Math.PI); simpleHouse(24,104,Math.PI); simpleHouse(-16,106,Math.PI); simpleHouse(116,88,-Math.PI/2);
+/* --- Oliveraie et champs au sud-ouest --- */
+flat(56,34,0xcfe3a0,-92,106,.026);
+for(let r=0;r<4;r++) flat(52,2.2,0xb08968,-92,94+r*8,.032);
+sign(city,'🫒 LOS OLIVOS',6,-64,3.8,92,Math.PI,'#4a6b2a','#ffffff');
+{ const spots=[]; for(let r=0;r<4;r++) for(let i=0;i<7;i++) spots.push([-114+i*7.5,94+r*8]);
+  instancedTrees(spots,0x6a994e,.8,1.05); }
+/* --- Maisons des nouvelles avenues + lampadaires --- */
+simpleHouse(92,-64,-Math.PI/2); simpleHouse(92,-30,-Math.PI/2); simpleHouse(92,16,-Math.PI/2); simpleHouse(92,52,-Math.PI/2);
+simpleHouse(-92,24,Math.PI/2); simpleHouse(-92,56,Math.PI/2);
+simpleHouse(-30,-104); simpleHouse(8,-104); simpleHouse(44,-104); simpleHouse(70,-80);
+simpleHouse(-116,64); simpleHouse(116,-58,-Math.PI/2);
+for(let i=-110;i<=110;i+=36){ lamp(i,-88); lamp(i,100); }
+for(let i=-70;i<=70;i+=35){ lamp(-88,i); lamp(88,i); }
+instancedTrees([[-70,-70],[70,-70],[-70,30],[70,30],[-116,-70],[118,20],[-118,34],[30,116],[-40,116],[96,116]],0x54b765);
+sign(city,'🧭 CENTRO →',5,0,4.2,-88,0,'#17233b','#ffffff');
+sign(city,'⛵ PUERTO ↓',5,10,4.2,88,Math.PI,'#14507a','#ffffff');
+
 
 /* ============ Personnages ============ */
 function figurine(shirt, pants, skin=0xf2c49b, hair=0x4a3220){
@@ -614,11 +714,14 @@ const NPCS = [
   {id:'paco', name:'Paco', role:'panadero', place:'panaderia', pos:[0,-2.6], shirt:0xffffff, pants:0xb5651d, hair:0x555555},
   {id:'mateo', name:'Mateo', role:'vecino de la plaza', place:'city', pos:[8.5,7], shirt:0x2a9d8f, pants:0x26436e, hair:0x1d1d1d, wander:true},
   {id:'elena', name:'Elena', role:'vecina del barrio norte', place:'city', pos:[-14,-34], shirt:0xef476f, pants:0xffffff, hair:0x8a5a2b, wander:true},
+  {id:'rosa', name:'Rosa', role:'cocinera de La Brasa', place:'restaurante', pos:[0,-2.8], shirt:0xc1442e, pants:0x333333, hair:0x2b1a12},
+  {id:'andres', name:'Andrés', role:'jefe de estación', place:'estacion', pos:[2.5,-2.4], shirt:0x33415c, pants:0x222222, hair:0x444444},
 ];
 const AMBIENT = {
   lucia:'¡El café está listo! ☕', sofia:'Silencio, por favor… 🤫', diego:'¡Hoy hay cine! 🎬',
   carmen:'¡Fruta fresca, fruta fresca! 🍊', paco:'¡Pan caliente! 🥐',
   mateo:'Qué bonito día, ¿verdad? ☀️', elena:'Me encanta pasear aquí. 🌸',
+  rosa:'¡La paella está lista! 🥘', andres:'¡El tren sale a las diez! 🚂',
 };
 function bubbleSprite(text){
   const cv=document.createElement('canvas'); cv.width=512; cv.height=112;
@@ -750,6 +853,33 @@ function shelf(g,x,z,ry=0){
   r.colliders.push({minX:-2.8,maxX:2.8,minZ:-8,maxZ:-6});
 })();
 
+// Restaurante La Brasa (port, sud du pont)
+(function(){ const r=room(18,13,0xe8c39e,0xffe8d6); interiors.restaurante=r; const g=r.group;
+  sign(g,'🥘 LA BRASA',7,0,3.7,-6.25,0,'#8c2f1b');
+  box(g,9,1.15,1.6,0x8a5a36,0,.58,-4.5); box(g,9.4,.16,1.9,0x5b3a24,0,1.22,-4.5);
+  cyl(g,1.15,1.15,.28,0x333333,-2.4,1.45,-4.5,24);           // grande paella sur le comptoir
+  cyl(g,.95,.95,.12,0xf2b705,-2.4,1.62,-4.5,24);
+  for(let i=0;i<6;i++) sph(g,.17,[0xff5964,0xffa62b,0x8ac926][i%3],-2.4+Math.cos(i)*.55,1.74,-4.5+Math.sin(i)*.55);
+  tableSet(g,-5.5,1.8); tableSet(g,0,3); tableSet(g,5.5,1.8); tableSet(g,-3.6,-1.2); tableSet(g,3.8,-1.2);
+  sign(g,'Paella · 12 €   Pescado · 10 €',7,3.8,3,-6.25,0,'#17233b','#ffd166');
+  r.colliders.push({minX:-4.8,maxX:4.8,minZ:-5.6,maxZ:-3.6});
+})();
+// Gare (nord-ouest)
+(function(){ const r=room(20,13,0xd8d2c4,0xfde2c8); interiors.estacion=r; const g=r.group;
+  sign(g,'🚂 ESTACIÓN',7.5,0,3.8,-6.25,0,'#5b3a24','#ffd166');
+  box(g,7,1.2,1.6,0x7a5230,2.5,.6,-4.4);                    // guichet
+  box(g,7.4,.14,1.9,0x5b3a24,2.5,1.27,-4.4);
+  sign(g,'BILLETES',4,2.5,2.9,-6.25,0,'#ffd166','#5b3a24');
+  sign(g,'El Pueblo 10:00 · La Costa 12:30',7.6,-4.6,3,-6.25,0,'#17233b','#ffffff');
+  for(let i=0;i<4;i++) benchIn(g,-6.5+i*3.4,1.6);
+  function benchIn(g,x,z){ box(g,2.8,.16,.8,0x9c6644,x,.62,z); box(g,2.8,.6,.14,0x9c6644,x,1.05,z-.36);
+    box(g,.16,.62,.7,0x33415c,x-1.2,.31,z); box(g,.16,.62,.7,0x33415c,x+1.2,.31,z); }
+  cyl(g,1.05,1.05,.22,0xffffff,-7.6,3.2,-6.2,24).rotation.x=Math.PI/2;   // horloge
+  box(g,.09,.75,.06,0x17233b,-7.6,3.45,-6.05); box(g,.55,.09,.06,0x17233b,-7.38,3.2,-6.05);
+  box(g,1.1,1.5,.7,0xc1442e,6.8,.75,3.4); box(g,.9,1.1,.6,0x1b998b,8,.55,3.4);  // valises
+  r.colliders.push({minX:-1.2,maxX:6.2,minZ:-5.4,maxZ:-3.5});
+})();
+
 /* Placer les PNJ d'intérieur dans leur pièce, ceux de la ville dans la ville */
 NPCS.forEach(n=>{
   if(n.place==='city') city.add(n.fig);
@@ -758,7 +888,8 @@ NPCS.forEach(n=>{
 
 
 /* ============ Surprises : étoiles, bateau, oiseaux, météo, fête ============ */
-const STAR_SPOTS=[[0,14.5],[-15,0],[15,0],[-24,-6.8],[25,-7.4],[-25,8.4],[58,-13.8],[-58,-13.8],[0,74],[-46,46],[46,-46],[70,62]];
+const STAR_SPOTS=[[0,14.5],[-15,0],[15,0],[-24,-6.8],[25,-7.4],[-25,8.4],[58,-13.8],[-58,-13.8],[0,74],[-46,46],[46,-46],[70,62],
+  [104,-106],[-88,-94],[-104,-18],[88,90],[-92,106],[116,104]];   // +6 dans les nouveaux quartiers
 const starMat=new THREE.MeshStandardMaterial({color:0xffd23f,emissive:0xff9f1a,emissiveIntensity:.85,roughness:.3});
 const starMeshes=STAR_SPOTS.map(([x,z],i)=>{
   const m=new THREE.Mesh(geo('star',()=>new THREE.OctahedronGeometry(.62)),starMat);
@@ -775,15 +906,15 @@ function collectStars(){
     if(Math.hypot(player.position.x-o.m.position.x,player.position.z-o.m.position.z)<1.9){
       o.m.visible=false; o.halo.visible=false; S.stars.push(o.i); S.coins+=2; save(); refreshHud();
       popSound();
-      if(S.stars.length>=12){ completeQuest('estrellas'); launchFireworks(); }
-      else gainXp(5,`⭐ Estrella ${S.stars.length}/12`);
+      if(S.stars.length>=18){ completeQuest('estrellas'); launchFireworks(); }
+      else gainXp(5,`⭐ Estrella ${S.stars.length}/18`);
     }
   }
 }
 /* Ballons à pousser : physique légère maison (impulsion, friction, rebonds),
    pas de moteur externe — zéro coût quand ils sont au repos. */
 const balls=[];
-[[6,14,0xef476f],[-7,16,0x4cc9f0],[12,-13,0xffd166],[-52,-9,0x8ac926],[18,9,0x9b5de5]].forEach(([x,z,c])=>{
+[[6,14,0xef476f],[-7,16,0x4cc9f0],[12,-13,0xffd166],[-52,-9,0x8ac926],[18,9,0x9b5de5],[104,-100,0xff8c1a],[-100,-14,0x2a9d8f],[70,90,0x4361ee]].forEach(([x,z,c])=>{
   const b=new THREE.Group(); b.position.set(x,.55,z); city.add(b);
   const core=sph(b,.55,c,0,0,0); core.castShadow=true;
   const stripe=new THREE.Mesh(geo('ball-stripe',()=>new THREE.TorusGeometry(.55,.09,8,24)),
@@ -803,7 +934,7 @@ function updateBalls(dt){
     if(blocked(nx,b.g.position.z)) b.vx*=-.55; else b.g.position.x=nx;
     if(blocked(b.g.position.x,nz)) b.vz*=-.55; else b.g.position.z=nz;
     b.g.position.x=THREE.MathUtils.clamp(b.g.position.x,-WORLD,WORLD);
-    b.g.position.z=THREE.MathUtils.clamp(b.g.position.z,-WORLD,86);
+    b.g.position.z=THREE.MathUtils.clamp(b.g.position.z,-WORLD,124);
     const fr=Math.pow(.35,dt); b.vx*=fr; b.vz*=fr;               // friction
     if(sp>.05){ const axis=new THREE.Vector3(b.vz/sp,0,-b.vx/sp);
       b.g.rotateOnWorldAxis(axis,sp*dt/.55); }                    // roulement
@@ -818,7 +949,7 @@ cyl(sailGroup,.09,.11,4.6,0x5b3a24,0,3,0,8);
     return new THREE.ShapeGeometry(sh); }), new THREE.MeshStandardMaterial({color:0xffffff,side:THREE.DoubleSide,roughness:.9}));
   sail.position.set(.12,1.3,0); sailGroup.add(sail); }
 sign(boat,'⛵ LA SIRENA',3.4,0,1.05,1.05,0,'#17233b','#ffd166');
-boat.position.set(-95,0,74);
+boat.position.set(-128,0,74);
 /* Oiseaux en cercle + papillons près des fleurs */
 const birds=[];
 for(let i=0;i<7;i++){
@@ -948,6 +1079,8 @@ function ensureSpatial(){
       fountain: noiseSource('bandpass',900,.6,.20, 0,1.4,0),
       mercado:  noiseSource('bandpass',520,.8,.13, -58,2,-14),
       iglesia:  noiseSource('lowpass',300,.5,.05, 58,6,-30),
+      puerto:   noiseSource('lowpass',420,.5,.11, 84,1.5,86),
+      estacion: noiseSource('bandpass',240,.7,.07, -88,3,-96),
     };
   } catch(e){ spatial=null; }
 }
@@ -985,6 +1118,8 @@ function updateSpatialAudio(dt){
                    spatial.mercado.g.gain.value=spatial.mercado.base; }
   else spatial.mercado.g.gain.value=0;
   spatial.iglesia.g.gain.value = (inCity||place==='iglesia') ? spatial.iglesia.base : 0;
+  if(spatial.puerto) spatial.puerto.g.gain.value = (inCity||place==='restaurante') ? spatial.puerto.base : 0;
+  if(spatial.estacion) spatial.estacion.g.gain.value = (inCity||place==='estacion') ? spatial.estacion.base : 0;
   bellTimer-=dt;
   if(bellTimer<=0){ bellTimer=17+Math.random()*9; if(inCity||place==='iglesia') bellTone(); }
 }
@@ -1178,6 +1313,40 @@ const DIALOGUES = {
        {t:'Sí, la gente es muy amable.', good:true, reply:'Es verdad. Hasta luego, amigo.'},
        {t:'El pueblo come pan.', good:false, fix:'Le village ne mange pas de pain. Dis si tu l\'aimes : « Me gusta ».'}]},
   ]},
+  rosa:{ quest:'restaurante', steps:[
+    {text:'¡Hola! Bienvenido a La Brasa. ¿Quieres comer algo?', hint:'comer = manger · algo = quelque chose',
+     choices:[
+       {t:'Sí, quiero la paella, por favor.', good:true, reply:'¡Excelente elección! La paella es la especialidad de la casa.'},
+       {t:'Quiero beber una paella.', good:false, fix:'« Beber » = boire. La paella se mange : « Quiero comer la paella ».'},
+       {t:'La paella es un barco.', good:false, fix:'« Un barco » = un bateau, il y en a dehors ! Ici, commande à manger.'}]},
+    {text:'¿Para cuántas personas?', hint:'¿para cuántas personas? = pour combien de personnes ?',
+     choices:[
+       {t:'Para una persona, gracias.', good:true, reply:'Perfecto. ¿Y para beber? Tenemos limonada fresca.'},
+       {t:'Para dos, por favor.', good:true, reply:'Mesa para dos, junto a la ventana. ¿Y para beber?'},
+       {t:'Para el martes.', good:false, fix:'« El martes » = mardi. Rosa te demande pour combien de personnes.'}]},
+    {text:'La paella cuesta doce euros.', hint:'costar = coûter · doce = douze',
+     choices:[
+       {t:'Aquí tienes. ¡Gracias, Rosa!', good:true, reply:'¡Que aproveche! Vuelve cuando quieras. 🥘'},
+       {t:'Muy bien, pago con tarjeta.', good:true, reply:'Claro. ¡Buen provecho!'},
+       {t:'Doce euros navegan.', good:false, fix:'Les euros ne naviguent pas. Paie avec « Aquí tienes ».'}]},
+  ]},
+  andres:{ quest:'estacion', steps:[
+    {text:'¡Buenos días! ¿Adónde viajas hoy?', hint:'viajar = voyager · ¿adónde? = où (destination) ?',
+     choices:[
+       {t:'Viajo a la costa, por favor.', good:true, reply:'El tren de la costa sale a las doce y media, andén uno.'},
+       {t:'Quiero un billete para el pueblo.', good:true, reply:'El tren del pueblo sale a las diez. ¿Ida y vuelta?'},
+       {t:'Viajo en una paella.', good:false, fix:'On ne voyage pas dans une paella ! Dis ta destination.'}]},
+    {text:'¿Ida y vuelta o solo ida?', hint:'ida y vuelta = aller-retour · solo ida = aller simple',
+     choices:[
+       {t:'Ida y vuelta, por favor.', good:true, reply:'Muy bien. Son ocho euros en total.'},
+       {t:'Solo ida, gracias.', good:true, reply:'Solo ida. Son cinco euros.'},
+       {t:'Vuelta es mi nombre.', good:false, fix:'« Vuelta » = retour. Choisis aller-retour ou aller simple.'}]},
+    {text:'Aquí tienes tu billete. ¡Buen viaje!', hint:'el billete = le billet · buen viaje = bon voyage',
+     choices:[
+       {t:'Muchas gracias. ¿De qué andén sale?', good:true, reply:'Del andén uno, justo detrás de ti. ¡Buen viaje! 🚂'},
+       {t:'Gracias, Andrés. ¡Hasta luego!', good:true, reply:'¡Hasta luego! No pierdas el tren.'},
+       {t:'El billete duerme en el tren.', good:false, fix:'Le billet ne dort pas. Remercie Andrés !'}]},
+  ]},
   elena:{ quest:null, steps:[
     {text:'¡Hola! ¿Paseas por el barrio norte?', hint:'pasear = se promener · el barrio = le quartier',
      choices:[
@@ -1289,7 +1458,7 @@ const playerVel={x:0,z:0}; let smoothIx=0, smoothIy=0;
 let nearDoor=null, nearNpc=null, nearExit=false;
 const interiorLight=new THREE.PointLight(0xffd9a0,0,26,1.6);
 interiorLight.position.set(0,4,0); interiorLight.visible=false; scene.add(interiorLight);
-const PLACE_LABELS={cafe:'☕ Café Sol',biblio:'📚 Biblioteca',cine:'🎬 Cine Luna',panaderia:'🥐 Panadería',mercado:'🍎 Mercado',iglesia:'⛪ Iglesia'};
+const PLACE_LABELS={cafe:'☕ Café Sol',biblio:'📚 Biblioteca',cine:'🎬 Cine Luna',panaderia:'🥐 Panadería',mercado:'🍎 Mercado',iglesia:'⛪ Iglesia',restaurante:'🥘 Restaurante La Brasa',estacion:'🚂 Estación'};
 function enterBuilding(door){
   place=door.id; city.visible=false;
   Object.values(interiors).forEach(r=>r.group.visible=false);
@@ -1313,6 +1482,12 @@ $('talkBtn').onclick=()=>{ if(nearNpc) openDialogue(nearNpc); };
 
 function districtLabel(x,z){
   if(Math.abs(x)<18 && Math.abs(z)<18) return 'Plaza Mayor';
+  if(x>84 && z<-84) return 'El mirador';
+  if(x<-70 && z<-70) return 'La estación';
+  if(x<-84 && z>-48 && z<14) return 'Parque del Sol';
+  if(z>84 && x>34) return 'El puerto';
+  if(z>84 && x<-34) return 'Los olivos';
+  if(z>84) return 'Barrio del sur, tras el puente';
   if(z>62) return 'El río y el puente';
   if(x<-40 && z<-8) return 'Barrio del mercado';
   if(x>40 && z<-8) return 'Barrio de la iglesia';
@@ -1326,11 +1501,17 @@ function districtLabel(x,z){
 /* Mini-carte */
 const mm=$('minimap').getContext('2d');
 function drawMinimap(){
-  const W=208, s=W/190, c=W/2;
+  const W=208, s=W/272, c=W/2;
   mm.clearRect(0,0,W,W); mm.fillStyle='#bfe7c8'; mm.fillRect(0,0,W,W);
   mm.fillStyle='#3fa7d6'; mm.fillRect(0,c+74*s-6,W,13*s);
+  mm.fillStyle='#9ed98a'; mm.fillRect(c-126*s,c-44*s,44*s,52*s);          // parc
+  mm.fillStyle='#cfe3a0'; mm.fillRect(c-120*s,c+89*s,56*s,34*s);          // oliveraie
   mm.strokeStyle='#9aa3ad'; mm.lineWidth=7*s;
-  mm.beginPath(); mm.moveTo(0,c); mm.lineTo(W,c); mm.moveTo(c,0); mm.lineTo(c,W); mm.stroke();
+  mm.beginPath(); mm.moveTo(0,c); mm.lineTo(W,c); mm.moveTo(c,0); mm.lineTo(c,W);
+  mm.moveTo(0,c-92*s); mm.lineTo(W,c-92*s); mm.moveTo(0,c+104*s); mm.lineTo(W,c+104*s);
+  mm.moveTo(c-92*s,0); mm.lineTo(c-92*s,c+62*s); mm.moveTo(c+92*s,0); mm.lineTo(c+92*s,c+62*s); mm.stroke();
+  mm.strokeStyle='#6b5a4a'; mm.lineWidth=3*s;
+  mm.beginPath(); mm.moveTo(c-130*s,c-102*s); mm.lineTo(c-10*s,c-102*s); mm.stroke();  // voie ferrée
   mm.fillStyle='#e8dcc0'; mm.fillRect(c-17*s,c-17*s,34*s,34*s);
   doors.forEach(d=>{ mm.fillStyle='#e4572e'; mm.beginPath(); mm.arc(c+d.x*s,c+d.z*s,5,0,7); mm.fill(); });
   if(place==='city'){
@@ -1362,7 +1543,8 @@ function updateDayNight(dt){
   scene.fog.color.copy(a.fog).lerp(b.fog,f).multiplyScalar(rainDim);
   dayFactor=THREE.MathUtils.lerp(a.day,b.day,f);
   const ang=(dayTime-.06)*Math.PI*1.72;
-  sun.position.set(Math.cos(ang)*85,Math.max(9,Math.sin(ang)*82),34);
+  sun.target.position.set(player.position.x,0,player.position.z);
+  sun.position.set(player.position.x+Math.cos(ang)*85,Math.max(9,Math.sin(ang)*82),player.position.z+34);
   sun.color.copy(a.sun).lerp(b.sun,f);
   sun.intensity=THREE.MathUtils.lerp(a.sunI,b.sunI,f)*rainDim;
   hemi.intensity=THREE.MathUtils.lerp(a.hemi,b.hemi,f)*(weather.state==='lluvia'?.82:1);
@@ -1438,7 +1620,7 @@ function tick(){
       if(!blocked(p.x+mx,p.z)) p.x+=mx; else playerVel.x*=.25;
       if(!blocked(p.x,p.z+mz)) p.z+=mz; else playerVel.z*=.25;
     }
-    if(place==='city'){ p.x=THREE.MathUtils.clamp(p.x,-WORLD,WORLD); p.z=THREE.MathUtils.clamp(p.z,-WORLD,86); }
+    if(place==='city'){ p.x=THREE.MathUtils.clamp(p.x,-WORLD,WORLD); p.z=THREE.MathUtils.clamp(p.z,-WORLD,124); }
     else { const r=interiors[place]; p.x=THREE.MathUtils.clamp(p.x,-r.w/2+1,r.w/2-1); p.z=THREE.MathUtils.clamp(p.z,-r.d/2+1,r.d/2+.6); }
     if(speed>.4){
       let target=Math.atan2(playerVel.x,playerVel.z), diff=target-player.rotation.y;
@@ -1481,8 +1663,8 @@ function tick(){
     for(let i=0;i<DROP_N;i++){ const d=dropSeed[i], t=(elapsed*.55+d.ph)%1;
       a[i*3]=Math.cos(d.a)*d.r*t; a[i*3+1]=3.3+Math.sin(t*Math.PI)*d.h-t*2.3; a[i*3+2]=Math.sin(d.a)*d.r*t; }
     dropGeo.attributes.position.needsUpdate=true; }
-  clouds.forEach((c,i)=>{ c.position.x+=dt*(.7+i*.08)*(weather.state==='lluvia'?2.2:1); if(c.position.x>135)c.position.x=-135; });
-  riverGlints.forEach(g=>{ g.m.position.x+=dt*g.sp; if(g.m.position.x>92)g.m.position.x=-92;
+  clouds.forEach((c,i)=>{ c.position.x+=dt*(.7+i*.08)*(weather.state==='lluvia'?2.2:1); if(c.position.x>175)c.position.x=-175; });
+  riverGlints.forEach(g=>{ g.m.position.x+=dt*g.sp; if(g.m.position.x>128)g.m.position.x=-128;
     g.m.material.opacity=.28+.3*(.5+.5*Math.sin(elapsed*2+g.ph)); });
   awnings.forEach(a=>{ a.m.rotation.x=.32+Math.sin(elapsed*1.8+a.ph)*.035; });
   pennants.forEach(pn=>{
@@ -1494,7 +1676,7 @@ function tick(){
   starMeshes.forEach((o,i)=>{ if(o.m.visible){ o.m.rotation.y=elapsed*2.2+i; o.m.position.y=1.55+Math.sin(elapsed*2.4+i*1.3)*.22;
     o.halo.position.y=o.m.position.y; o.halo.material.opacity=.25+.18*Math.sin(elapsed*3+i); } });
   collectStars(); updateBalls(dt);
-  boat.position.x+=dt*3.1; if(boat.position.x>105)boat.position.x=-105;
+  boat.position.x+=dt*3.1; if(boat.position.x>138)boat.position.x=-138;
   boat.position.y=Math.sin(elapsed*1.6)*.14; boat.rotation.z=Math.sin(elapsed*1.3)*.03; boat.rotation.y=0;
   sailGroup.scale.y=THREE.MathUtils.clamp((Math.abs(boat.position.x)-4)/9,.12,1); // voile baissée sous le pont
   birds.forEach(b=>{ const u=b.userData, a=elapsed*u.sp+u.ph;
